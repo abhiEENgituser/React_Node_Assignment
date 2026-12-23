@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { User, UserRole } from '../../types/auth.types';
 import { Badge } from '../atoms/Badge';
@@ -50,6 +50,24 @@ function getInitials(name: string): string {
 
 export const NavBar: React.FC<NavBarProps> = ({ user, onLogout }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    const saved = localStorage.getItem('approveit_theme');
+    return saved === 'dark' ? 'dark' : 'light';
+  });
+
+  useEffect(() => {
+    if (theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    localStorage.setItem('approveit_theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
   const roleLinks = user ? ROLE_LINKS[user.role] : [];
 
   return (
@@ -107,6 +125,15 @@ export const NavBar: React.FC<NavBarProps> = ({ user, onLogout }) => {
       </nav>
 
       <div className={`navbar-right ${menuOpen ? 'navbar-links-open' : ''}`.trim()}>
+        <button
+          type="button"
+          className="theme-toggle-btn"
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          onClick={toggleTheme}
+        >
+          {theme === 'dark' ? '☀️' : '🌙'}
+        </button>
         {user ? (
           <>
             <NotificationBell />

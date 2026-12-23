@@ -62,7 +62,9 @@ describe('Delegations & Auto-Escalation', () => {
     expect(selfRes.status).toBe(400);
     expect(selfRes.body.error.code).toBe('SELF_DELEGATION');
 
-    User.findById.mockResolvedValueOnce({ _id: delId, isActive: true });
+    User.findById
+      .mockResolvedValueOnce({ _id: mgrId, role: 'Manager', isActive: true })
+      .mockResolvedValueOnce({ _id: delId, role: 'Manager', isActive: true });
     Delegation.find.mockReturnValueOnce({
       select: jest.fn().mockResolvedValue([{ delegateId: mgrId }]),
     });
@@ -73,10 +75,22 @@ describe('Delegations & Auto-Escalation', () => {
       .send({ delegateId: delId, startDate: '2026-12-20', endDate: '2026-12-25' });
     expect(circRes.status).toBe(400);
     expect(circRes.body.error.code).toBe('CIRCULAR_DELEGATION');
+
+    User.findById
+      .mockResolvedValueOnce({ _id: mgrId, role: 'Manager', isActive: true })
+      .mockResolvedValueOnce({ _id: delId, role: 'Employee', isActive: true });
+    const diffRoleRes = await request(app)
+      .post('/api/v1/delegations')
+      .set('Authorization', `Bearer ${mgrToken}`)
+      .send({ delegateId: delId, startDate: '2026-12-20', endDate: '2026-12-25' });
+    expect(diffRoleRes.status).toBe(400);
+    expect(diffRoleRes.body.error.code).toBe('INVALID_DELEGATE_ROLE');
   });
 
   it('creates and revokes a delegation', async () => {
-    User.findById.mockResolvedValueOnce({ _id: delId, isActive: true });
+    User.findById
+      .mockResolvedValueOnce({ _id: mgrId, role: 'Manager', isActive: true })
+      .mockResolvedValueOnce({ _id: delId, role: 'Manager', isActive: true });
     Delegation.find.mockReturnValueOnce({ select: jest.fn().mockResolvedValue([]) });
     Delegation.create.mockResolvedValueOnce({ _id: 'd1' });
     Delegation.findById.mockReturnValueOnce({
@@ -195,6 +209,7 @@ describe('Delegations & Auto-Escalation', () => {
     User.findOne.mockReturnValueOnce({ select: jest.fn().mockResolvedValue({ _id: 'hr1' }) });
     expect(await findEscalationTarget(mgrId)).toBe('hr1');
 
+    Request.find.mockResolvedValueOnce([]);
     const timer = startEscalationScheduler(100000);
     clearInterval(timer);
 

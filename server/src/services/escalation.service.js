@@ -71,7 +71,10 @@ async function processEscalations(now = new Date()) {
   return escalatedCount;
 }
 
-function startEscalationScheduler(intervalMs = 60000) {
+function startEscalationScheduler(intervalMs = 30000) {
+  processEscalations().catch((err) => {
+    console.error('Initial escalation check failed:', err.message);
+  });
   const timer = setInterval(() => {
     processEscalations().catch((err) => {
       console.error('Escalation check failed:', err.message);

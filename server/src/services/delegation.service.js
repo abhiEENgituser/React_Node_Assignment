@@ -66,9 +66,19 @@ async function createDelegation(delegatorId, { delegateId, startDate, endDate })
     throw new ApiError(400, 'SELF_DELEGATION', 'You cannot delegate authority to yourself');
   }
 
-  const target = await User.findById(delegateId);
+  const [delegator, target] = await Promise.all([
+    User.findById(delegatorId),
+    User.findById(delegateId),
+  ]);
   if (!target || !target.isActive) {
     throw new ApiError(404, 'USER_NOT_FOUND', 'Delegate user not found or inactive');
+  }
+  if (delegator && target.role !== delegator.role) {
+    throw new ApiError(
+      400,
+      'INVALID_DELEGATE_ROLE',
+      'You can only delegate authority to a user with the same role'
+    );
   }
 
   const circular = await hasCircularDelegation(delegatorId, delegateId);

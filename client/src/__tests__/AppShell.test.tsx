@@ -55,7 +55,15 @@ describe('AppShell, Toast, ProtectedRoute & RoleRoute', () => {
     expect(screen.getByText('ApproveIt')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Admin' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Manager' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'My Requests' })).not.toBeInTheDocument();
     expect(screen.getByText('Unauthorized (401)')).toBeInTheDocument();
+
+    const themeBtn = screen.getByRole('button', { name: 'Switch to dark mode' });
+    fireEvent.click(themeBtn);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(localStorage.getItem('approveit_theme')).toBe('dark');
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to light mode' }));
+    expect(document.documentElement.getAttribute('data-theme')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Toggle navigation' }));
     expect(screen.getByRole('button', { name: 'Toggle navigation' })).toHaveAttribute(

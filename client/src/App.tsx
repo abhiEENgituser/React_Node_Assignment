@@ -161,7 +161,9 @@ export const App: React.FC = () => {
             path="/requests"
             element={
               <ProtectedRoute>
-                <RequestsPage />
+                <RoleRoute allowedRoles={['Employee', 'Manager', 'HR']}>
+                  <RequestsPage />
+                </RoleRoute>
               </ProtectedRoute>
             }
           />

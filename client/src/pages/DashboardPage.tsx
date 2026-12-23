@@ -32,9 +32,11 @@ export const DashboardPage: React.FC = () => {
             {data?.leaveBalance.available ?? 0} days available
           </p>
         </div>
-        <Link to="/requests">
-          <Button type="button">+ New request</Button>
-        </Link>
+        {user.role !== 'Admin' && (
+          <Link to="/requests">
+            <Button type="button">+ New request</Button>
+          </Link>
+        )}
       </div>
 
       {user.role === 'Employee' && (
@@ -90,12 +92,14 @@ export const DashboardPage: React.FC = () => {
       )}
 
       <div className="grid-3">
-        <QuickActionCard
-          title="My Requests"
-          description="Raise a Leave, WFH, or Expense request."
-          to="/requests"
-          ctaLabel="Open Requests"
-        />
+        {user.role !== 'Admin' && (
+          <QuickActionCard
+            title="My Requests"
+            description="Raise a Leave, WFH, or Expense request."
+            to="/requests"
+            ctaLabel="Open Requests"
+          />
+        )}
         {['Manager', 'HR', 'Admin'].includes(user.role) && (
           <QuickActionCard
             title="Approval Inbox"

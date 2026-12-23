@@ -142,5 +142,7 @@ describe('DashboardPage', () => {
     expect(screen.getByText('Total Requests')).toBeInTheDocument();
     expect(screen.getByText('48')).toBeInTheDocument();
     expect(screen.getByText('25')).toBeInTheDocument();
+    expect(screen.queryByText('+ New request')).not.toBeInTheDocument();
+    expect(screen.queryByText('My Requests')).not.toBeInTheDocument();
   });
 });

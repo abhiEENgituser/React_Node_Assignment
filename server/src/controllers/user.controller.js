@@ -28,7 +28,7 @@ async function listManagers(_req, res, next) {
 
 async function listDelegates(req, res, next) {
   try {
-    const users = await userService.listDelegateCandidates(req.user.id);
+    const users = await userService.listDelegateCandidates(req.user.id, req.user.role);
     return sendSuccess(res, users);
   } catch (err) {
     return next(err);
